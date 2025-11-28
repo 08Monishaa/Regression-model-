@@ -1,0 +1,37 @@
+# Import necessary libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+# Sample dataset (house size vs price)
+data = {
+    'Size_sqft': [1000, 1500, 2000, 2500, 3000],
+    'Price': [100000, 150000, 200000, 250000, 300000]
+}
+
+# Convert to DataFrame
+df = pd.DataFrame(data)
+
+# Split into input (X) and output (y)
+X = df[['Size_sqft']]   # independent variable
+y = df['Price']         # dependent variable
+
+# Split dataset into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Create and train the model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Predict on test data
+y_pred = model.predict(X_test)
+
+# Evaluate performance
+mse = mean_squared_error(y_test, y_pred)
+
+# Display results
+print("Predicted Prices:", y_pred)
+print("Mean Squared Error:", mse)
+print("Model Coefficient (Slope):", model.coef_)
+print("Model Intercept:", model.intercept_)
