@@ -1,0 +1,42 @@
+# Import required libraries
+import numpy as np
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Embedding, LSTM, Dense
+from tensorflow.keras.preprocessing.text import Tokenizer
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+
+# Sample text data
+sentences = ["I love this movie", "This film was terrible", "Amazing experience", "Not good", "I enjoyed it"]
+labels = [1, 0, 1, 0, 1]  # 1 = positive, 0 = negative
+
+# Tokenize text (convert words to numbers)
+tokenizer = Tokenizer(num_words=1000)
+tokenizer.fit_on_texts(sentences)
+X = tokenizer.texts_to_sequences(sentences)
+
+# Pad sequences to equal length
+X = pad_sequences(X, maxlen=5)
+
+# Convert labels to numpy array
+y = np.array(labels)
+
+# Build the RNN (LSTM) model
+model = Sequential()
+model.add(Embedding(input_dim=1000, output_dim=32, input_length=5))  # Embedding layer for word vectors
+model.add(LSTM(32))  # LSTM layer to capture sequence meaning
+model.add(Dense(1, activation='sigmoid'))  # Output layer for binary classification
+
+# Compile the model
+model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])
+
+# Train the model
+model.fit(X, y, epochs=10, verbose=1)
+
+# Test on new text
+test_sent = ["I hate this"]
+test_seq = tokenizer.texts_to_sequences(test_sent)
+test_pad = pad_sequences(test_seq, maxlen=5)
+prediction = model.predict(test_pad)
+
+# Output the result
+print("Predicted Sentiment (1=Positive, 0=Negative):", (prediction > 0.5).astype("int32"))
